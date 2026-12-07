@@ -15,7 +15,9 @@ tailwind.config = {
     const SUPABASE_URL = 'https://hfbrlvsvvwnckvojlnuk.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_WZnlCuSlvo5qfi3AVhsSpQ_Mt6iO14m';
     const AUTH_KEY = 'team-online-supabase-session-v1';
+    const THEME_KEY = 'team-online-theme-v1';
     const LEGACY_PERIOD = '2026-11';
+    const CHANGE_HISTORY_LIMIT = 40;
     const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     const CHART_COLORS = ['#4f46e5', '#f59e0b', '#06b6d4', '#8b5cf6', '#10b981', '#f43f5e', '#64748b'];
 
@@ -45,6 +47,7 @@ tailwind.config = {
         'sparkles': '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
         'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
         'plus': '<path d="M5 12h14"/><path d="M12 5v14"/>',
+        'power': '<path d="M12 2v10"/><path d="M18.4 6.6a8 8 0 1 1-12.8 0"/>',
         'calendar-range': '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M17 14h-6"/><path d="M13 18H7"/>',
         'check': '<path d="M20 6 9 17l-5-5"/>',
         'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
@@ -62,6 +65,10 @@ tailwind.config = {
         'clock': '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
         'search': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
         'calendar': '<rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>',
+        'moon': '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.463.402.807a6.5 6.5 0 0 0 8.268 8.268c.344-.215.829-.003.803.397"/>',
+        'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.42 1.42"/><path d="m17.65 17.65 1.42 1.42"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.35 17.65-1.42 1.42"/><path d="m19.07 4.93-1.42 1.42"/>',
+        'maximize': '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+        'minimize': '<path d="M8 3v5H3"/><path d="M21 8h-5V3"/><path d="M3 16h5v5"/><path d="M16 21v-5h5"/>',
         'info': '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
         'user-plus': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
         'pencil': '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
@@ -77,6 +84,7 @@ tailwind.config = {
     const formatThousand = num => (parseCurrency(num) > 0 ? parseCurrency(num).toLocaleString('id-ID') : '');
     const formatRp = num => 'Rp ' + Math.abs(Number(num) || 0).toLocaleString('id-ID');
     const esc = str => String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    const cloneData = value => value == null ? value : JSON.parse(JSON.stringify(value));
 
     function formatDateID(iso) {
         if (!iso || typeof iso !== 'string') return '-';
@@ -146,6 +154,46 @@ tailwind.config = {
         if (!el) return;
         el.classList.toggle('hidden', !show);
         el.classList.toggle('flex', show);
+    }
+
+    function setNightMode(enabled) {
+        document.body.classList.toggle('night-mode', enabled);
+        const label = enabled ? 'Aktifkan mode siang' : 'Aktifkan mode malam';
+        const iconName = enabled ? 'sun' : 'moon';
+
+        ['btn-theme-toggle', 'btn-portal-theme-toggle'].forEach(id => {
+            const button = $(id);
+            if (!button) return;
+            button.setAttribute('aria-pressed', String(enabled));
+            button.setAttribute('aria-label', label);
+            button.title = label;
+            const iconEl = button.querySelector('[data-icon]');
+            if (iconEl) {
+                iconEl.dataset.icon = iconName;
+                iconEl.innerHTML = icon(iconName, 'w-5 h-5');
+            }
+        });
+    }
+
+    function loadNightModePreference() {
+        try {
+            return localStorage.getItem(THEME_KEY) === 'night';
+        } catch (error) {
+            console.error('Gagal membaca preferensi night mode:', error);
+            return false;
+        }
+    }
+
+    function toggleNightMode() {
+        const enabled = !document.body.classList.contains('night-mode');
+        setNightMode(enabled);
+        try {
+            localStorage.setItem(THEME_KEY, enabled ? 'night' : 'day');
+        } catch (error) {
+            console.error('Gagal menyimpan preferensi night mode:', error);
+            notify('Preferensi night mode tidak dapat disimpan di browser ini.', 'warning');
+        }
+        if (typeof Chart !== 'undefined') renderKPIsAndCharts();
     }
 
     function openPortal(isLoading = false) {
@@ -227,6 +275,7 @@ tailwind.config = {
     let transactions = [];
     let approvalQueue = [];
     let members = [];
+    let changeHistory = [];
 
     let authSession = null;
     let isAdmin = false;
@@ -298,7 +347,7 @@ tailwind.config = {
                     prefer: 'resolution=merge-duplicates,return=minimal',
                     body: [{
                         id: 'main',
-                        state: { transactions, approvalQueue, members, kasConfig, duesPeriod },
+                        state: { transactions, approvalQueue, members, kasConfig, duesPeriod, changeHistory },
                         updated_at: new Date().toISOString()
                     }]
                 });
@@ -381,13 +430,17 @@ tailwind.config = {
                 limitTanpaApproval: Number(saved.kasConfig?.limitTanpaApproval) ?? 500000
             };
             duesPeriod = /^\d{4}-(0[1-9]|1[0-2])$/.test(saved.duesPeriod) ? saved.duesPeriod : CURRENT_MONTH;
+            changeHistory = Array.isArray(saved.changeHistory)
+                ? saved.changeHistory.filter(entry => entry && typeof entry.label === 'string' && typeof entry.at === 'string').slice(-CHANGE_HISTORY_LIMIT)
+                : [];
         } else {
             transactions = []; approvalQueue = []; members = [];
+            changeHistory = [];
             kasConfig = { openingBalance: 0, minSaldo: 10000000, iuranWajib: 250000, limitTanpaApproval: 500000 };
             duesPeriod = CURRENT_MONTH;
             await sbFetch('/rest/v1/kas_state?on_conflict=id', {
                 method: 'POST', token, prefer: 'resolution=merge-duplicates,return=minimal',
-                body: [{ id: 'main', state: { transactions, approvalQueue, members, kasConfig, duesPeriod }, updated_at: new Date().toISOString() }]
+                body: [{ id: 'main', state: { transactions, approvalQueue, members, kasConfig, duesPeriod, changeHistory }, updated_at: new Date().toISOString() }]
             });
         }
         syncSettingsInputs();
@@ -463,7 +516,6 @@ tailwind.config = {
 
         const s = formatDateID(dateFilter.startDate), e = formatDateID(dateFilter.endDate);
         if ($('active-range-badge')) $('active-range-badge').textContent = dateFilter.preset === 'semua' ? `Semua Waktu (${s} – ${e})` : `${s} – ${e}`;
-        if ($('sidebar-period-label') && isAdmin) $('sidebar-period-label').textContent = `Rentang: ${s} – ${e}`;
     }
 
     function selectDatePreset(preset, shouldRender = true) {
@@ -575,6 +627,8 @@ tailwind.config = {
         }
 
         if (typeof Chart === 'undefined') return;
+        const chartTextColor = document.body.classList.contains('night-mode') ? '#a7b5ca' : '#64748b';
+        const chartGridColor = document.body.classList.contains('night-mode') ? 'rgba(148, 163, 184, 0.16)' : '#f1f5f9';
         $('chart-cashflow-subtitle').textContent = d.chartSubtitle;
 
         if (cashflowChart) cashflowChart.destroy();
@@ -591,8 +645,8 @@ tailwind.config = {
                 responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
                 plugins: { legend: { display: false }, tooltip: { backgroundColor: '#0f172a', callbacks: { label: ctx => `${ctx.dataset.label}: ${formatRp(ctx.raw)}` } } },
                 scales: {
-                    x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 10 }, color: '#64748b' } },
-                    y: { border: { display: false }, grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Inter', size: 10 }, color: '#64748b', callback: v => `Rp ${(v / 1000000).toFixed(v % 1000000 ? 1 : 0)} Jt` } }
+                    x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 10 }, color: chartTextColor } },
+                    y: { border: { display: false }, grid: { color: chartGridColor }, ticks: { font: { family: 'Inter', size: 10 }, color: chartTextColor, callback: v => `Rp ${(v / 1000000).toFixed(v % 1000000 ? 1 : 0)} Jt` } }
                 }
             }
         });
@@ -630,6 +684,46 @@ tailwind.config = {
     // ==========================================
     // 4. RIWAYAT PEMBAYARAN IURAN WAJIB (MODE TAMU)
     // ==========================================
+    function syncIuranFullscreenButtons() {
+        [
+            { sectionId: 'view-public-dues', buttonId: 'btn-public-dues-fullscreen', labelId: 'public-dues-fullscreen-label', description: 'daftar iuran' },
+            { sectionId: 'card-iuran', buttonId: 'btn-admin-iuran-fullscreen', labelId: 'admin-iuran-fullscreen-label', description: 'iuran wajib' }
+        ].forEach(({ sectionId, buttonId, labelId, description }) => {
+            const section = $(sectionId);
+            const button = $(buttonId);
+            const labelEl = $(labelId);
+            if (!section || !button || !labelEl) return;
+
+            const isFullscreen = document.fullscreenElement === section;
+            button.setAttribute('aria-pressed', String(isFullscreen));
+            button.setAttribute('aria-label', isFullscreen ? 'Keluar dari layar penuh' : `Tampilkan ${description} dalam layar penuh`);
+            button.title = button.getAttribute('aria-label');
+            labelEl.textContent = isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh';
+
+            const iconEl = button.querySelector('[data-icon]');
+            if (iconEl) iconEl.innerHTML = icon(isFullscreen ? 'minimize' : 'maximize', 'w-4 h-4');
+        });
+    }
+
+    async function toggleIuranFullscreen(sectionId, sectionName) {
+        const section = $(sectionId);
+        if (!section || typeof section.requestFullscreen !== 'function') {
+            notify('Browser ini tidak mendukung mode layar penuh untuk iuran wajib.', 'warning');
+            return;
+        }
+
+        try {
+            if (document.fullscreenElement === section) {
+                await document.exitFullscreen();
+            } else {
+                await section.requestFullscreen();
+            }
+        } catch (error) {
+            console.error(`Gagal mengubah mode layar penuh ${sectionName}:`, error);
+            notify('Mode layar penuh tidak dapat diaktifkan. Coba gunakan browser yang mendukung fullscreen.', 'warning');
+        }
+    }
+
     function renderPublicDues() {
         const listEl = $('public-dues-list');
         if (!listEl) return;
@@ -749,8 +843,8 @@ tailwind.config = {
                     <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-slate-200/60 shrink-0">
                         <span class="text-sm font-bold text-rose-600">${formatRp(item.amount)}</span>
                         <div class="flex items-center gap-1.5">
-                            <button type="button" data-action="reject-approval" data-id="${esc(item.id)}" class="px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/70">Tolak</button>
-                            <button type="button" data-action="approve-approval" data-id="${esc(item.id)}" class="px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700">Setujui</button>
+                            <button type="button" data-action="reject-approval" data-id="${esc(item.id)}" class="min-h-11 sm:min-h-0 px-3 py-2 sm:py-1 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/70">Tolak</button>
+                            <button type="button" data-action="approve-approval" data-id="${esc(item.id)}" class="min-h-11 sm:min-h-0 px-3 py-2 sm:py-1 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700">Setujui</button>
                         </div>
                     </div>
                 </div>`).join('');
@@ -761,13 +855,18 @@ tailwind.config = {
         const idx = approvalQueue.findIndex(a => a.id === id);
         if (idx === -1) return;
         const [req] = approvalQueue.splice(idx, 1);
+        let approvedTransaction = null;
         if (action === 'approve') {
-            transactions.unshift({ id: createUniqueId('TX', transactions), date: req.date || TODAY_ISO, title: req.title, category: req.category, pic: req.requester, type: 'keluar', amount: req.amount, status: 'Disetujui' });
+            approvedTransaction = { id: createUniqueId('TX', transactions), date: req.date || TODAY_ISO, title: req.title, category: req.category, pic: req.requester, type: 'keluar', amount: req.amount, status: 'Disetujui' };
+            transactions.unshift(approvedTransaction);
             notify(`Pengajuan "${req.title}" disetujui (${formatRp(req.amount)}).`, 'success', 'Dana Disetujui');
         } else {
             notify(`Pengajuan "${req.title}" ditolak.`, 'danger', 'Pengajuan Ditolak');
         }
-        commitChanges();
+        commitChanges({
+            label: `Pengajuan "${req.title}" ${action === 'approve' ? 'disetujui' : 'ditolak'}`,
+            undo: { type: 'approval-processed', request: req, index: idx, transaction: approvedTransaction }
+        });
     }
 
     const getDueRecord = m => m.duesByPeriod?.[duesPeriod] || { paid: false, date: '', transactionId: '' };
@@ -798,11 +897,11 @@ tailwind.config = {
                         </div>
                     </div>
                     <div class="flex items-center justify-between sm:justify-end gap-1.5 shrink-0 pl-10 sm:pl-0">
-                        <button type="button" data-action="toggle-due" data-id="${m.id}" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 px-2.5 py-1.5 sm:py-1 rounded-full text-xs font-semibold border transition-colors ${due.paid ? 'bg-emerald-50 text-emerald-700 border-emerald-200/70 hover:bg-emerald-100' : 'bg-amber-50 text-amber-700 border-amber-200/80 hover:bg-emerald-600 hover:text-white hover:border-emerald-600'}">
+                        <button type="button" data-action="toggle-due" data-id="${m.id}" aria-label="${esc(due.paid ? `Batalkan status lunas iuran ${m.name}` : `Catat iuran ${m.name} lunas`)}" title="${esc(due.paid ? 'Klik untuk membatalkan pelunasan' : 'Klik untuk mencatat pelunasan')}" class="min-h-11 sm:min-h-0 flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 px-3 py-2 sm:px-2.5 sm:py-1 rounded-full text-xs font-semibold border transition-colors ${due.paid ? 'bg-emerald-50 text-emerald-700 border-emerald-200/70 hover:bg-emerald-100' : 'bg-amber-50 text-amber-700 border-amber-200/80 hover:bg-emerald-600 hover:text-white hover:border-emerald-600'}">
                             ${icon(due.paid ? 'check-circle-2' : 'clock', 'w-3.5 h-3.5')}
                             <span>${due.paid ? `Lunas${due.date ? ` (${esc(due.date)})` : ''}` : `Catat ${formatRp(kasConfig.iuranWajib)}`}</span>
                         </button>
-                        <button type="button" data-action="delete-member" data-id="${m.id}" class="p-2 sm:p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 shrink-0" title="Hapus Anggota">${icon('trash-2', 'w-3.5 h-3.5')}</button>
+                        <button type="button" data-action="delete-member" data-id="${m.id}" class="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 p-2 sm:p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 shrink-0" aria-label="Hapus anggota ${esc(m.name)}" title="Hapus Anggota">${icon('trash-2', 'w-4 h-4')}</button>
                     </div>
                 </div>`;
             }).join('');
@@ -813,19 +912,42 @@ tailwind.config = {
         const m = members.find(x => x.id === Number(memberId));
         if (!m) return;
         const prev = getDueRecord(m);
+        const previousDue = m.duesByPeriod?.[duesPeriod] ? cloneData(m.duesByPeriod[duesPeriod]) : null;
+        const hadDuesByPeriod = Boolean(m.duesByPeriod);
+        let removedTransaction = null;
+        let removedTransactionIndex = -1;
+        let addedTransaction = null;
         if (!m.duesByPeriod) m.duesByPeriod = {};
 
         if (prev.paid) {
-            if (prev.transactionId) transactions = transactions.filter(t => t.id !== prev.transactionId);
+            if (prev.transactionId) {
+                removedTransactionIndex = transactions.findIndex(t => t.id === prev.transactionId);
+                if (removedTransactionIndex >= 0) {
+                    [removedTransaction] = transactions.splice(removedTransactionIndex, 1);
+                }
+            }
             m.duesByPeriod[duesPeriod] = { paid: false, date: '', transactionId: '' };
             notify(`Pencatatan iuran ${m.name} dibatalkan.`, 'info', 'Iuran Dibatalkan');
         } else {
             const txId = createUniqueId('TX', transactions);
-            transactions.unshift({ id: txId, date: TODAY_ISO, title: `Iuran Wajib ${duesPeriod} — ${m.name}`, category: 'Iuran Anggota', pic: m.name, type: 'masuk', amount: kasConfig.iuranWajib, status: 'Disetujui', duesMemberId: m.id, duesPeriod });
+            addedTransaction = { id: txId, date: TODAY_ISO, title: `Iuran Wajib ${duesPeriod} — ${m.name}`, category: 'Iuran Anggota', pic: m.name, type: 'masuk', amount: kasConfig.iuranWajib, status: 'Disetujui', duesMemberId: m.id, duesPeriod };
+            transactions.unshift(addedTransaction);
             m.duesByPeriod[duesPeriod] = { paid: true, date: formatDateID(TODAY_ISO), transactionId: txId };
             notify(`Iuran ${m.name} (${formatRp(kasConfig.iuranWajib)}) ditandai LUNAS!`, 'success', 'Iuran Lunas');
         }
-        commitChanges();
+        commitChanges({
+            label: `Iuran ${m.name} ${prev.paid ? 'dibatalkan' : 'ditandai lunas'} (${duesPeriod})`,
+            undo: {
+                type: 'due-updated',
+                memberId: m.id,
+                period: duesPeriod,
+                previousDue,
+                hadDuesByPeriod,
+                addedTransaction,
+                removedTransaction,
+                removedTransactionIndex
+            }
+        });
     }
 
     function syncMemberDatalist() {
@@ -868,8 +990,8 @@ tailwind.config = {
                             <span class="font-mono text-[11px] text-slate-400 shrink-0">${esc(t.id)}</span>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
-                            <button type="button" data-action="edit-tx" data-id="${esc(t.id)}" class="p-2 rounded-lg text-slate-500 hover:text-brand-600 bg-slate-100/80 hover:bg-brand-50" title="Edit">${icon('pencil', 'w-3.5 h-3.5')}</button>
-                            <button type="button" data-action="delete-tx" data-id="${esc(t.id)}" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 bg-slate-100/80 hover:bg-rose-50" title="Hapus">${icon('trash-2', 'w-3.5 h-3.5')}</button>
+                            <button type="button" data-action="edit-tx" data-id="${esc(t.id)}" class="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 p-2 rounded-lg text-slate-500 hover:text-brand-600 bg-slate-100/80 hover:bg-brand-50" aria-label="Edit transaksi ${esc(t.id)}" title="Edit">${icon('pencil', 'w-4 h-4')}</button>
+                            <button type="button" data-action="delete-tx" data-id="${esc(t.id)}" class="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 p-2 rounded-lg text-slate-500 hover:text-rose-600 bg-slate-100/80 hover:bg-rose-50" aria-label="Hapus transaksi ${esc(t.id)}" title="Hapus">${icon('trash-2', 'w-4 h-4')}</button>
                         </div>
                     </div>
                 </div>`;
@@ -954,26 +1076,42 @@ tailwind.config = {
 
         if (editingTxId) {
             const target = transactions.find(t => t.id === editingTxId);
-            if (target) Object.assign(target, { type, date, category, amount, title, pic });
+            if (!target) {
+                closeTxModal();
+                return notify('Transaksi tidak ditemukan. Perubahan tidak disimpan.', 'warning', 'Transaksi Tidak Ada');
+            }
+            const previousTransaction = cloneData(target);
+            Object.assign(target, { type, date, category, amount, title, pic });
             closeTxModal();
-            commitChanges();
+            commitChanges({
+                label: `Transaksi ${target.id} diperbarui`,
+                undo: { type: 'transaction-edited', transaction: previousTransaction }
+            });
             return notify(`Perubahan transaksi "${title}" disimpan.`, 'success', 'Perubahan Disimpan');
         }
 
         if (date >= TODAY_ISO && type === 'keluar' && amount > kasConfig.limitTanpaApproval) {
-            approvalQueue.unshift({ id: createUniqueId('REQ', approvalQueue), title, requester: pic, role: 'Anggota TEAM ONLINE', date, category, amount });
+            const request = { id: createUniqueId('REQ', approvalQueue), title, requester: pic, role: 'Anggota TEAM ONLINE', date, category, amount };
+            approvalQueue.unshift(request);
             if (keepOpen) { $('m-title').value = ''; $('m-amount').value = ''; $('m-title').focus(); }
             else closeTxModal();
-            commitChanges();
+            commitChanges({
+                label: `Pengajuan "${title}" masuk antrean persetujuan`,
+                undo: { type: 'approval-requested', requestId: request.id }
+            });
             return notify(`Melebihi batas ${formatRp(kasConfig.limitTanpaApproval)}. Masuk ke antrean Persetujuan.`, 'warning', 'Butuh Persetujuan');
         }
 
-        transactions.unshift({ id: createUniqueId('TX', transactions), date, title, category, pic, type, amount, status: 'Disetujui' });
+        const transaction = { id: createUniqueId('TX', transactions), date, title, category, pic, type, amount, status: 'Disetujui' };
+        transactions.unshift(transaction);
         if (dateFilter.startDate && date < dateFilter.startDate) { dateFilter.startDate = date; dateFilter.preset = 'custom'; $('filter-start-date').value = date; }
         if (dateFilter.endDate && date > dateFilter.endDate) { dateFilter.endDate = date; dateFilter.preset = 'custom'; $('filter-end-date').value = date; }
 
         updatePresetButtonsUI();
-        commitChanges();
+        commitChanges({
+            label: `Transaksi ${transaction.id} ditambahkan`,
+            undo: { type: 'transaction-added', transactionId: transaction.id }
+        });
 
         if (keepOpen) {
             $('m-title').value = ''; $('m-amount').value = ''; $('m-title').focus();
@@ -991,7 +1129,7 @@ tailwind.config = {
         const adminActions = $('admin-header-actions');
         if (adminActions) {
             adminActions.className = isAdmin
-                ? 'grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto'
+                ? 'flex items-center gap-1.5 sm:gap-2 shrink-0'
                 : 'hidden';
         }
 
@@ -1019,7 +1157,6 @@ tailwind.config = {
         switchTab('ringkasan');
         if (!isAdmin) {
             $('header-subtitle').textContent = 'Ringkasan saldo kas, grafik arus kas & status pembayaran iuran wajib anggota.';
-            $('sidebar-period-label').textContent = 'Mode Ringkasan Publik';
         }
     }
 
@@ -1221,6 +1358,7 @@ tailwind.config = {
 
     function renderAll() {
         renderKPIsAndCharts();
+        renderChangeHistory();
         if (!isAdmin) {
             renderPublicDues();
             return;
@@ -1230,7 +1368,158 @@ tailwind.config = {
         renderTransactions();
     }
 
-    function commitChanges() {
+    function recordChange(change) {
+        if (change.resetUndo) {
+            changeHistory = changeHistory.map(entry => ({ ...entry, undo: null, undoUnavailable: true }));
+        }
+        changeHistory.push({
+            id: `CH-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            at: new Date().toISOString(),
+            label: change.label,
+            undo: change.undo ? cloneData(change.undo) : null,
+            undoneAt: '',
+            undoUnavailable: !change.undo
+        });
+        if (changeHistory.length > CHANGE_HISTORY_LIMIT) {
+            changeHistory = changeHistory.slice(-CHANGE_HISTORY_LIMIT);
+        }
+    }
+
+    function getUndoCandidate() {
+        for (let i = changeHistory.length - 1; i >= 0; i--) {
+            const entry = changeHistory[i];
+            if (!entry.undo || entry.undoUnavailable) return null;
+            if (!entry.undoneAt) return entry;
+        }
+        return null;
+    }
+
+    function renderChangeHistory() {
+        const latestEl = $('change-history-latest');
+        const countEl = $('change-history-count');
+        const listEl = $('change-history-list');
+        const undoBtn = $('btn-undo-last');
+        if (!latestEl || !countEl || !listEl || !undoBtn) return;
+
+        const latest = changeHistory[changeHistory.length - 1];
+        if (latest) {
+            const latestDate = new Date(latest.at);
+            const formattedDate = Number.isNaN(latestDate.getTime()) ? '' : latestDate.toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
+            latestEl.textContent = `${latest.undoneAt ? 'Diurungkan: ' : ''}${latest.label}${formattedDate ? ` • ${formattedDate}` : ''}`;
+        } else {
+            latestEl.textContent = 'Belum ada perubahan';
+        }
+        countEl.textContent = String(changeHistory.length);
+        undoBtn.disabled = !getUndoCandidate();
+        listEl.innerHTML = changeHistory.slice().reverse().map(entry => {
+            const date = new Date(entry.at);
+            const formattedDate = Number.isNaN(date.getTime()) ? '-' : date.toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
+            const status = entry.undoneAt
+                ? 'Diurungkan'
+                : entry.undoUnavailable
+                    ? 'Tidak dapat diurungkan'
+                    : '';
+            return `<li class="flex items-start justify-between gap-3 rounded-lg px-2 py-1.5 text-[11px] ${entry.undoneAt ? 'text-slate-400' : 'text-slate-700'}">
+                <span class="min-w-0 break-words">${esc(entry.label)}</span>
+                <span class="shrink-0 text-right text-slate-400">${formattedDate}${status ? `<br>${status}` : ''}</span>
+            </li>`;
+        }).join('') || '<li class="px-2 py-1.5 text-[11px] text-slate-400">Belum ada perubahan tercatat.</li>';
+    }
+
+    function restoreDueRecord(member, period, record, hadDuesByPeriod) {
+        if (record) {
+            if (!member.duesByPeriod) member.duesByPeriod = {};
+            member.duesByPeriod[period] = cloneData(record);
+        } else if (member.duesByPeriod) {
+            delete member.duesByPeriod[period];
+            if (!hadDuesByPeriod && Object.keys(member.duesByPeriod).length === 0) delete member.duesByPeriod;
+        }
+    }
+
+    function undoLastChange() {
+        if (!isAdmin) return notify('Silakan masuk sebagai Admin terlebih dahulu.', 'warning', 'Akses Terbatas');
+        const entry = getUndoCandidate();
+        if (!entry) return notify('Belum ada perubahan yang bisa diurungkan.', 'info', 'Tidak Ada Undo');
+
+        const action = entry.undo;
+        switch (action.type) {
+            case 'transaction-added': {
+                const index = transactions.findIndex(t => t.id === action.transactionId);
+                if (index < 0) return notify('Transaksi sudah berubah dan tidak dapat diurungkan.', 'warning', 'Undo Gagal');
+                transactions.splice(index, 1);
+                break;
+            }
+            case 'transaction-edited': {
+                const index = transactions.findIndex(t => t.id === action.transaction.id);
+                if (index < 0) return notify('Transaksi tidak ditemukan; perubahan tidak dapat diurungkan.', 'warning', 'Undo Gagal');
+                transactions[index] = cloneData(action.transaction);
+                break;
+            }
+            case 'transaction-deleted': {
+                if (transactions.some(t => t.id === action.transaction.id)) return notify('Transaksi sudah ada; perubahan tidak dapat diurungkan.', 'warning', 'Undo Gagal');
+                const member = action.memberId === null ? null : members.find(m => Number(m.id) === Number(action.memberId));
+                if (action.memberId !== null && !member) return notify('Anggota terkait tidak ditemukan; perubahan tidak dapat diurungkan.', 'warning', 'Undo Gagal');
+                transactions.splice(Math.min(Math.max(action.index, 0), transactions.length), 0, cloneData(action.transaction));
+                if (member) restoreDueRecord(member, action.period, action.previousDue, action.hadDuesByPeriod);
+                break;
+            }
+            case 'due-updated': {
+                const member = members.find(m => Number(m.id) === Number(action.memberId));
+                if (!member) return notify('Anggota sudah tidak ada; perubahan iuran tidak dapat diurungkan.', 'warning', 'Undo Gagal');
+                if (action.addedTransaction && !transactions.some(t => t.id === action.addedTransaction.id)) {
+                    return notify('Transaksi iuran sudah berubah; perubahan tidak dapat diurungkan.', 'warning', 'Undo Gagal');
+                }
+                if (action.removedTransaction && transactions.some(t => t.id === action.removedTransaction.id)) {
+                    return notify('Transaksi iuran sudah ada; perubahan tidak dapat diurungkan.', 'warning', 'Undo Gagal');
+                }
+                if (action.addedTransaction) transactions = transactions.filter(t => t.id !== action.addedTransaction.id);
+                if (action.removedTransaction) {
+                    transactions.splice(Math.min(Math.max(action.removedTransactionIndex, 0), transactions.length), 0, cloneData(action.removedTransaction));
+                }
+                restoreDueRecord(member, action.period, action.previousDue, action.hadDuesByPeriod);
+                break;
+            }
+            case 'member-added': {
+                const index = members.findIndex(m => Number(m.id) === Number(action.memberId));
+                if (index < 0) return notify('Anggota sudah berubah; penambahan tidak dapat diurungkan.', 'warning', 'Undo Gagal');
+                members.splice(index, 1);
+                break;
+            }
+            case 'member-deleted': {
+                if (members.some(m => Number(m.id) === Number(action.member.id))) return notify('Anggota dengan ID yang sama sudah ada.', 'warning', 'Undo Gagal');
+                members.splice(Math.min(Math.max(action.index, 0), members.length), 0, cloneData(action.member));
+                break;
+            }
+            case 'approval-requested': {
+                const index = approvalQueue.findIndex(request => request.id === action.requestId);
+                if (index < 0) return notify('Pengajuan sudah berubah; penambahan tidak dapat diurungkan.', 'warning', 'Undo Gagal');
+                approvalQueue.splice(index, 1);
+                break;
+            }
+            case 'approval-processed': {
+                if (approvalQueue.some(request => request.id === action.request.id)) return notify('Pengajuan sudah ada; perubahan tidak dapat diurungkan.', 'warning', 'Undo Gagal');
+                if (action.transaction && !transactions.some(t => t.id === action.transaction.id)) return notify('Transaksi persetujuan tidak ditemukan.', 'warning', 'Undo Gagal');
+                if (action.transaction) transactions = transactions.filter(t => t.id !== action.transaction.id);
+                approvalQueue.splice(Math.min(Math.max(action.index, 0), approvalQueue.length), 0, cloneData(action.request));
+                break;
+            }
+            case 'settings-updated':
+                kasConfig = cloneData(action.previousConfig);
+                break;
+            default:
+                return notify('Jenis perubahan ini belum didukung untuk diurungkan.', 'warning', 'Undo Gagal');
+        }
+
+        entry.undoneAt = new Date().toISOString();
+        syncMemberDatalist();
+        syncSettingsInputs();
+        updatePresetButtonsUI();
+        commitChanges();
+        notify(`"${entry.label}" berhasil diurungkan.`, 'success', 'Perubahan Diurungkan');
+    }
+
+    function commitChanges(change = null) {
+        if (change) recordChange(change);
         renderAll();
         if (isAdmin) saveState();
     }
@@ -1240,18 +1529,16 @@ tailwind.config = {
     // ==========================================
     document.addEventListener('DOMContentLoaded', () => {
         $$('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon, el.dataset.iconClass || 'w-4 h-4 shrink-0'); });
+        setNightMode(loadNightModePreference());
         syncSettingsInputs();
         selectDatePreset('semua', false);
         applyAccessMode();
+        syncIuranFullscreenButtons();
+        document.addEventListener('fullscreenchange', syncIuranFullscreenButtons);
 
         // Tombol Portal Depan
-        const openAdminLoginModal = () => {
-            $('admin-login-error').classList.add('hidden');
-            toggleModal('admin-login-modal', true);
-            $('admin-email').focus();
-        };
-
-        $('btn-enter-admin')?.addEventListener('click', openAdminLoginModal);
+        $('btn-theme-toggle')?.addEventListener('click', toggleNightMode);
+        $('btn-portal-theme-toggle')?.addEventListener('click', toggleNightMode);
         $('btn-enter-guest')?.addEventListener('click', () => {
             closePortal();
             notify('Anda masuk sebagai Tamu (Mode Ringkasan & Status Iuran).', 'info', 'Mode Tamu');
@@ -1271,6 +1558,8 @@ tailwind.config = {
             publicDueFilter = btn.dataset.mode;
             renderPublicDues();
         });
+        $('btn-public-dues-fullscreen')?.addEventListener('click', () => toggleIuranFullscreen('view-public-dues', 'daftar iuran'));
+        $('btn-admin-iuran-fullscreen')?.addEventListener('click', () => toggleIuranFullscreen('card-iuran', 'iuran wajib'));
 
         $('btn-open-sidebar')?.addEventListener('click', () => toggleSidebar());
         $('btn-close-sidebar')?.addEventListener('click', () => toggleSidebar(true));
@@ -1279,20 +1568,19 @@ tailwind.config = {
         $('btn-kpi-goto-settings')?.addEventListener('click', () => { if (isAdmin) switchTab('pengaturan'); });
         $('btn-export-excel')?.addEventListener('click', exportExcel);
         $('btn-open-tx-modal')?.addEventListener('click', () => openTxModal());
+        $('btn-undo-last')?.addEventListener('click', undoLastChange);
 
         // Login & Logout Admin
-        $('btn-admin-login')?.addEventListener('click', openAdminLoginModal);
-        $('btn-close-admin-login')?.addEventListener('click', () => toggleModal('admin-login-modal', false));
-        $('admin-login-modal')?.addEventListener('click', e => { if (e.target.id === 'admin-login-modal') toggleModal('admin-login-modal', false); });
         $('admin-login-form')?.addEventListener('submit', async e => {
             e.preventDefault();
             const btn = e.target.querySelector('button[type="submit"]');
-            const prevText = btn.textContent;
+            const btnLabel = btn.querySelector('.login-submit-label');
+            const prevText = btnLabel ? btnLabel.textContent : btn.textContent;
             btn.disabled = true;
-            btn.textContent = 'Memproses...';
+            if (btnLabel) btnLabel.textContent = 'Memproses...';
+            else btn.textContent = 'Memproses...';
             try {
                 await signInAdmin($('admin-email').value, $('admin-password').value);
-                toggleModal('admin-login-modal', false);
                 e.target.reset();
                 notify('Berhasil masuk sebagai admin kas.', 'success', 'Login Berhasil');
             } catch (err) {
@@ -1300,7 +1588,8 @@ tailwind.config = {
                 $('admin-login-error').classList.remove('hidden');
             } finally {
                 btn.disabled = false;
-                btn.textContent = prevText;
+                if (btnLabel) btnLabel.textContent = prevText;
+                else btn.textContent = prevText;
             }
         });
         $('btn-admin-logout')?.addEventListener('click', async () => { await signOutAdmin(); notify('Anda telah keluar dari akun admin.', 'info', 'Keluar Admin'); });
@@ -1351,7 +1640,10 @@ tailwind.config = {
                 })) {
                     const [rem] = members.splice(idx, 1);
                     syncMemberDatalist();
-                    commitChanges();
+                    commitChanges({
+                        label: `Anggota ${rem.name} dihapus`,
+                        undo: { type: 'member-deleted', member: rem, index: idx }
+                    });
                     notify(`Anggota "${rem.name}" dihapus dari daftar.`, 'danger', 'Anggota Dihapus');
                 }
             }
@@ -1363,10 +1655,14 @@ tailwind.config = {
             const name = $('new-member-name').value.trim();
             if (!name) return notify('Masukkan nama anggota terlebih dahulu.', 'warning', 'Nama Kosong');
             if (members.some(m => m.name.toLowerCase() === name.toLowerCase())) return notify(`Anggota "${name}" sudah terdaftar.`, 'warning', 'Sudah Terdaftar');
-            members.push({ id: members.reduce((max, m) => Math.max(max, m.id), 0) + 1, name, role: $('new-member-role').value.trim() || 'Anggota Tim', duesByPeriod: {} });
+            const member = { id: members.reduce((max, m) => Math.max(max, m.id), 0) + 1, name, role: $('new-member-role').value.trim() || 'Anggota Tim', duesByPeriod: {} };
+            members.push(member);
             $('new-member-name').value = ''; $('new-member-role').value = '';
             syncMemberDatalist();
-            commitChanges();
+            commitChanges({
+                label: `Anggota ${member.name} ditambahkan`,
+                undo: { type: 'member-added', memberId: member.id }
+            });
             notify(`Anggota "${name}" berhasil ditambahkan.`, 'success', 'Anggota Baru');
         });
 
@@ -1376,6 +1672,7 @@ tailwind.config = {
             if (!isAdmin) return;
             const iuran = parseCurrency($('input-iuran-wajib').value);
             if (iuran <= 0) return notify('Nominal iuran wajib harus lebih dari Rp 0.', 'warning', 'Nominal Tidak Valid');
+            const previousConfig = cloneData(kasConfig);
             kasConfig = {
                 openingBalance: parseCurrency($('input-opening-balance').value),
                 minSaldo: parseCurrency($('input-min-saldo').value),
@@ -1383,15 +1680,22 @@ tailwind.config = {
                 limitTanpaApproval: parseCurrency($('input-limit-auto').value)
             };
             syncSettingsInputs();
-            commitChanges();
+            commitChanges({
+                label: 'Pengaturan kas diperbarui',
+                undo: { type: 'settings-updated', previousConfig }
+            });
             notify('Pengaturan kas berhasil disimpan ke Supabase!', 'success', 'Pengaturan Tersimpan');
         });
 
         $('btn-reset-kas-settings')?.addEventListener('click', () => {
             if (!isAdmin) return;
+            const previousConfig = cloneData(kasConfig);
             kasConfig = { openingBalance: 0, minSaldo: 10000000, iuranWajib: 250000, limitTanpaApproval: 500000 };
             syncSettingsInputs();
-            commitChanges();
+            commitChanges({
+                label: 'Pengaturan kas direset ke default',
+                undo: { type: 'settings-updated', previousConfig }
+            });
             notify('Pengaturan dikembalikan ke standar awal.', 'info', 'Reset Default');
         });
 
@@ -1428,7 +1732,7 @@ tailwind.config = {
                     syncSettingsInputs();
                     syncMemberDatalist();
                     selectDatePreset('semua', false);
-                    commitChanges();
+                    commitChanges({ label: 'Data dipulihkan dari backup', undo: null, resetUndo: true });
                     notify('Seluruh data berhasil dipulihkan dari backup!', 'success', 'Backup Dipulihkan');
                 } catch { notify('Format file backup tidak valid atau rusak.', 'warning', 'Gagal Memulihkan'); }
                 finally { e.target.value = ''; }
@@ -1461,11 +1765,28 @@ tailwind.config = {
                     variant: 'danger'
                 })) {
                     const [rem] = transactions.splice(idx, 1);
+                    const dueMember = rem.duesMemberId !== undefined && rem.duesPeriod
+                        ? members.find(x => Number(x.id) === Number(rem.duesMemberId))
+                        : null;
+                    const previousDue = dueMember?.duesByPeriod?.[rem.duesPeriod]
+                        ? cloneData(dueMember.duesByPeriod[rem.duesPeriod])
+                        : null;
+                    const hadDuesByPeriod = Boolean(dueMember?.duesByPeriod);
                     if (rem.duesMemberId !== undefined && rem.duesPeriod) {
-                        const m = members.find(x => Number(x.id) === Number(rem.duesMemberId));
-                        if (m?.duesByPeriod?.[rem.duesPeriod]) m.duesByPeriod[rem.duesPeriod] = { paid: false, date: '', transactionId: '' };
+                        if (dueMember?.duesByPeriod?.[rem.duesPeriod]) dueMember.duesByPeriod[rem.duesPeriod] = { paid: false, date: '', transactionId: '' };
                     }
-                    commitChanges();
+                    commitChanges({
+                        label: `Transaksi ${rem.id} dihapus`,
+                        undo: {
+                            type: 'transaction-deleted',
+                            transaction: rem,
+                            index: idx,
+                            memberId: dueMember ? dueMember.id : null,
+                            period: rem.duesPeriod,
+                            previousDue,
+                            hadDuesByPeriod
+                        }
+                    });
                     notify(`Transaksi "${rem.title}" dihapus.`, 'danger', 'Transaksi Dihapus');
                 }
             }
