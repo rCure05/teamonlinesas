@@ -19,76 +19,103 @@
     <!-- FLOATING APP TOAST ALERTS -->
     <div id="toast-container" class="fixed inset-x-4 sm:inset-x-auto sm:right-5 top-[max(0.85rem,env(safe-area-inset-top))] sm:top-5 z-[70] flex flex-col gap-2.5 sm:w-96 pointer-events-none"></div>
 
-    <!-- PORTAL DEPAN & LOADING SCREEN -->
-    <div id="access-portal" class="fixed inset-0 z-[55] bg-slate-950 text-slate-100 flex items-center justify-center p-4 sm:p-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] transition-opacity duration-300">
-        <!-- Dekorasi Cahaya Latar -->
-        <div class="pointer-events-none absolute inset-0 overflow-hidden">
-            <div class="portal-glow absolute -top-28 -left-24 w-72 sm:w-96 h-72 sm:h-96 rounded-full bg-brand-600/25 blur-3xl"></div>
-            <div class="portal-glow-delay absolute -bottom-28 -right-24 w-72 sm:w-96 h-72 sm:h-96 rounded-full bg-emerald-500/15 blur-3xl"></div>
-        </div>
-
-        <div class="relative w-full max-w-md rounded-3xl bg-slate-900/80 backdrop-blur-xl border border-slate-800/90 shadow-2xl shadow-black/50 p-6 sm:p-8 space-y-6">
-            <!-- Header Brand -->
-            <div class="flex flex-col items-center text-center space-y-3.5">
-                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-slate-900/70 backdrop-blur-md border border-brand-500/35 p-3 flex items-center justify-center shadow-lg shadow-brand-600/20">
-                    <img src="logo.png" alt="Logo TEAM ONLINE" class="w-full h-full object-contain drop-shadow-md">
+    <!-- PORTAL LOGIN & LOADING SCREEN -->
+    <div id="access-portal" class="fixed inset-0 z-[55] flex items-center justify-center overflow-y-auto p-4 sm:p-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] transition-opacity duration-300">
+        <div class="portal-card relative grid w-full max-w-5xl overflow-hidden rounded-[1.75rem] shadow-2xl shadow-blue-950/25">
+            <aside class="portal-visual">
+                <div class="portal-visual-grid" aria-hidden="true"></div>
+                <div class="portal-brand">
+                    <div class="portal-brand-mark"><span data-icon="wallet" data-icon-class="w-5 h-5"></span></div>
+                    <div>
+                        <p class="portal-brand-name">TEAM ONLINE</p>
+                        <p class="portal-brand-caption">FINANCE WORKSPACE</p>
+                    </div>
                 </div>
-                <div class="space-y-1">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-brand-500/15 text-brand-300 border border-brand-500/25">
-                        Portal Kas &amp; Treasury
+
+                <div class="portal-visual-copy">
+                    <span class="portal-eyebrow">PORTAL KAS &amp; TREASURY</span>
+                    <h2>Keuangan tim,<br><span>lebih transparan.</span></h2>
+                    <p>Kelola kas, iuran anggota, dan aktivitas keuangan tim dalam satu ruang yang rapi dan mudah dipantau.</p>
+                </div>
+
+                <div class="portal-visual-art" aria-hidden="true">
+                    <div class="portal-orbit portal-orbit-one"></div>
+                    <div class="portal-orbit portal-orbit-two"></div>
+                    <div class="portal-stat-card">
+                        <div class="portal-stat-heading">
+                            <span>Ringkasan kas</span>
+                            <span data-icon="trending-up" data-icon-class="w-4 h-4"></span>
+                        </div>
+                        <strong>Terpantau</strong>
+                        <div class="portal-chart-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                        <span class="portal-stat-caption">Transaksi &amp; iuran, tersusun jelas</span>
+                    </div>
+                </div>
+
+                <div class="portal-visual-footer">
+                    <span class="portal-live-dot"></span>
+                    <span>Transparansi untuk seluruh anggota tim</span>
+                </div>
+            </aside>
+
+            <div class="portal-content">
+                <div class="portal-mobile-brand">
+                    <div class="portal-brand-mark"><span data-icon="wallet" data-icon-class="w-5 h-5"></span></div>
+                    <span>TEAM ONLINE</span>
+                </div>
+
+                <!-- STATE 1: LOADING AWAL -->
+                <div id="portal-loading" class="portal-loading">
+                    <div class="portal-spinner"></div>
+                    <div>
+                        <p class="text-sm font-semibold text-slate-900">Menyiapkan Dashboard...</p>
+                        <p id="portal-loading-text" class="mt-1 text-xs text-slate-500">Memeriksa sesi akses &amp; sinkronisasi Supabase</p>
+                    </div>
+                </div>
+
+                <!-- STATE 2: LOGIN ADMIN ATAU AKSES TAMU -->
+                <section id="portal-choice" class="hidden portal-fade-in">
+                    <div class="portal-form-heading">
+                        <span class="portal-form-kicker">SELAMAT DATANG</span>
+                        <h1>Masuk ke akun Anda</h1>
+                        <p>Gunakan akun admin untuk mengelola kas dan iuran tim.</p>
+                    </div>
+
+                    <form id="admin-login-form" class="portal-login-form">
+                        <label for="admin-email">
+                            Username / Email Admin
+                            <input type="text" id="admin-email" autocomplete="username" placeholder="Masukkan username atau email" required>
+                        </label>
+                        <label for="admin-password">
+                            Password
+                            <input type="password" id="admin-password" autocomplete="current-password" placeholder="Masukkan password" required>
+                        </label>
+                        <p id="admin-login-error" class="hidden portal-login-error" role="alert"></p>
+                        <button type="submit" class="portal-submit-button">
+                            <span data-icon="lock" data-icon-class="w-4 h-4"></span>
+                            <span class="login-submit-label">Masuk ke Dashboard</span>
+                        </button>
+                    </form>
+
+                    <div class="portal-divider"><span>atau</span></div>
+                    <button type="button" id="btn-enter-guest" class="portal-guest-button">
+                        <span data-icon="eye" data-icon-class="w-4 h-4"></span>
+                        Lihat sebagai Tamu
+                    </button>
+                </section>
+
+                <div class="portal-status-footer">
+                    <span class="inline-flex min-w-0 items-center gap-2">
+                        <span class="portal-live-dot"></span>
+                        <span id="portal-status" class="truncate">Menghubungkan ke Supabase...</span>
                     </span>
-                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">TEAM ONLINE</h1>
-                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">Sistem Transparansi Kas, Iuran Anggota &amp; Manajemen Dana Tim</p>
+                    <span class="inline-flex items-center gap-2">
+                        <button type="button" id="btn-portal-theme-toggle" class="portal-theme-toggle" aria-label="Aktifkan mode malam" aria-pressed="false" title="Aktifkan mode malam">
+                            <span data-icon="moon" data-icon-class="w-5 h-5"></span>
+                        </button>
+                        <span class="portal-status-brand">TEAM ONLINE</span>
+                    </span>
                 </div>
-            </div>
-
-            <!-- STATE 1: LOADING AWAL -->
-            <div id="portal-loading" class="py-6 flex flex-col items-center justify-center text-center space-y-3.5">
-                <div class="w-10 h-10 rounded-full border-2 border-slate-700 border-t-brand-500 animate-spin"></div>
-                <div class="space-y-1">
-                    <p class="text-sm font-semibold text-white">Menyiapkan Dashboard...</p>
-                    <p id="portal-loading-text" class="text-xs text-slate-400">Memeriksa sesi akses &amp; sinkronisasi Supabase</p>
-                </div>
-            </div>
-
-            <!-- STATE 2: PILIHAN MASUK ADMIN ATAU TAMU -->
-            <div id="portal-choice" class="hidden space-y-3.5 portal-fade-in">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center">Pilih Mode Akses</p>
-
-                <button type="button" id="btn-enter-admin" class="group w-full text-left p-4 rounded-2xl bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white shadow-lg shadow-brand-600/25 border border-brand-400/30 transition-all flex items-center justify-between gap-3.5">
-                    <div class="flex items-center gap-3.5 min-w-0">
-                        <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-                            <span data-icon="lock" data-icon-class="w-5 h-5"></span>
-                        </div>
-                        <div class="min-w-0">
-                            <p class="text-sm sm:text-base font-bold leading-tight">Masuk sebagai Admin</p>
-                            <p class="text-xs text-brand-100 mt-1 leading-snug">Catat transaksi, kelola iuran, persetujuan dana &amp; pengaturan.</p>
-                        </div>
-                    </div>
-                    <span class="p-1.5 rounded-lg bg-white/10 group-hover:translate-x-0.5 transition-transform shrink-0" data-icon="arrow-right" data-icon-class="w-4 h-4"></span>
-                </button>
-
-                <button type="button" id="btn-enter-guest" class="group w-full text-left p-4 rounded-2xl bg-slate-800/75 hover:bg-slate-800 active:scale-[0.99] text-slate-100 border border-slate-700/80 hover:border-slate-600 transition-all flex items-center justify-between gap-3.5">
-                    <div class="flex items-center gap-3.5 min-w-0">
-                        <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 flex items-center justify-center shrink-0">
-                            <span data-icon="eye" data-icon-class="w-5 h-5"></span>
-                        </div>
-                        <div class="min-w-0">
-                            <p class="text-sm sm:text-base font-bold text-white leading-tight">Masuk sebagai Tamu</p>
-                            <p class="text-xs text-slate-400 mt-1 leading-snug">Lihat ringkasan saldo kas, grafik arus kas &amp; daftar iuran wajib.</p>
-                        </div>
-                    </div>
-                    <span class="p-1.5 rounded-lg bg-slate-700/60 text-slate-300 group-hover:translate-x-0.5 transition-transform shrink-0" data-icon="arrow-right" data-icon-class="w-4 h-4"></span>
-                </button>
-            </div>
-
-            <!-- Footer Status Portal -->
-            <div class="pt-3 border-t border-slate-800/90 flex items-center justify-between gap-2 text-[11px] text-slate-400">
-                <span class="inline-flex items-center gap-1.5 truncate">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-                    <span id="portal-status" class="truncate">Menghubungkan ke Supabase...</span>
-                </span>
-                <span class="font-semibold text-slate-500 shrink-0">TEAM ONLINE</span>
             </div>
         </div>
     </div>
@@ -122,7 +149,6 @@
                         </span>
                     </div>
                     <p class="text-sm font-bold text-white truncate">TEAM ONLINE</p>
-                    <p id="sidebar-period-label" class="text-[11px] text-slate-400 truncate">Mode Ringkasan Publik</p>
                 </div>
             </div>
 
@@ -162,7 +188,7 @@
         <!-- MAIN AREA -->
         <div class="flex-1 flex flex-col min-w-0 lg:pl-64">
             <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 pt-[env(safe-area-inset-top)]">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+                <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
                     <div class="flex items-center justify-between gap-2.5 min-w-0">
                         <div class="flex items-center gap-2.5 min-w-0">
                             <button type="button" id="btn-open-sidebar" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 shrink-0" aria-label="Buka Menu">
@@ -176,24 +202,29 @@
                     </div>
 
                     <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2.5 shrink-0">
-                        <span id="connection-status" class="text-[11px] text-slate-500 truncate max-w-full">Menghubungkan ke Supabase...</span>
+                        <span id="connection-status" class="hidden">Menghubungkan ke Supabase...</span>
+                        <button type="button" id="btn-theme-toggle" class="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-slate-200/80 bg-white/80 text-blue-700 hover:bg-blue-50" aria-label="Aktifkan mode malam" aria-pressed="false" title="Aktifkan mode malam">
+                            <span data-icon="moon" data-icon-class="w-5 h-5"></span>
+                        </button>
                         <div id="guest-header-actions" class="flex items-center gap-1.5 shrink-0">
                             <button type="button" id="btn-open-portal" class="px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 border border-slate-200/80">Portal</button>
                         </div>
                         <div id="admin-header-actions" class="hidden">
-                            <button type="button" id="btn-open-tx-modal" class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow-sm">
-                                <span data-icon="plus"></span><span>Catat</span>
+                            <button type="button" id="btn-open-tx-modal" class="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-xl text-white bg-brand-600 hover:bg-brand-700 shadow-sm" aria-label="Catat transaksi" title="Catat transaksi">
+                                <span data-icon="plus" data-icon-class="w-4 h-4"></span>
                             </button>
-                            <button type="button" id="btn-export-excel" class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50">
-                                <span data-icon="download"></span><span>Excel</span>
+                            <button type="button" id="btn-export-excel" class="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-xl text-slate-700 bg-white border border-slate-200 hover:bg-slate-50" aria-label="Unduh Excel" title="Unduh Excel">
+                                <span data-icon="download" data-icon-class="w-4 h-4"></span>
                             </button>
-                            <button type="button" id="btn-admin-logout" class="inline-flex items-center justify-center px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 border border-rose-200/80 hover:bg-rose-100">Keluar</button>
+                            <button type="button" id="btn-admin-logout" class="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-xl text-rose-600 bg-rose-50 border border-rose-200/80 hover:bg-rose-100" aria-label="Keluar dari akun admin" title="Keluar dari akun admin">
+                                <span data-icon="power" data-icon-class="w-4 h-4"></span>
+                            </button>
                         </div>
                     </div>
                 </div>
             </header>
 
-            <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-4 sm:space-y-6">
+            <main class="flex-1 max-w-screen-2xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-4 sm:space-y-6">
                 <!-- FILTER PERIODE -->
                 <section id="view-filter-bar" class="hidden bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm space-y-3.5 sm:space-y-4">
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
@@ -342,6 +373,10 @@
                                 <button type="button" data-action="filter-public-dues" data-mode="paid" class="pub-due-btn px-2.5 py-1.5 sm:py-1 rounded-lg text-slate-500 hover:text-slate-800">Sudah Bayar</button>
                                 <button type="button" data-action="filter-public-dues" data-mode="unpaid" class="pub-due-btn px-2.5 py-1.5 sm:py-1 rounded-lg text-slate-500 hover:text-slate-800">Belum Bayar</button>
                             </div>
+                            <button type="button" id="btn-public-dues-fullscreen" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200/80 whitespace-nowrap" aria-label="Tampilkan daftar iuran dalam layar penuh" aria-pressed="false">
+                                <span data-icon="maximize" data-icon-class="w-4 h-4"></span>
+                                <span id="public-dues-fullscreen-label">Layar Penuh</span>
+                            </button>
                         </div>
                     </div>
 
@@ -398,6 +433,10 @@
                                 <button type="button" data-action="filter-dues" data-mode="all" id="btn-due-all" class="px-2.5 py-1.5 sm:py-1 rounded-lg font-semibold bg-white text-slate-800 shadow-sm">Semua</button>
                                 <button type="button" data-action="filter-dues" data-mode="unpaid" id="btn-due-unpaid" class="px-2.5 py-1.5 sm:py-1 rounded-lg font-medium text-slate-500 hover:text-slate-800">Belum Lunas</button>
                             </div>
+                            <button type="button" id="btn-admin-iuran-fullscreen" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200/80 whitespace-nowrap" aria-label="Tampilkan iuran wajib dalam layar penuh" aria-pressed="false">
+                                <span data-icon="maximize" data-icon-class="w-4 h-4"></span>
+                                <span id="admin-iuran-fullscreen-label">Layar Penuh</span>
+                            </button>
                         </div>
 
                         <div class="px-4 sm:px-5 pt-3.5 sm:pt-4 space-y-1.5">
@@ -418,7 +457,7 @@
                         <form id="add-member-form" class="px-4 sm:px-5 pt-3.5 sm:pt-4 flex flex-col sm:flex-row gap-2">
                             <input type="text" id="new-member-name" placeholder="Nama anggota baru..." class="flex-1 min-w-0 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
                             <input type="text" id="new-member-role" placeholder="Divisi / Role" class="sm:w-40 min-w-0 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
-                            <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 shrink-0">
+                            <button type="submit" class="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 shrink-0">
                                 <span data-icon="user-plus" data-icon-class="w-3.5 h-3.5"></span><span>Tambah</span>
                             </button>
                         </form>
@@ -507,6 +546,24 @@
 
                 <!-- RIWAYAT TRANSAKSI (ADMIN ONLY) -->
                 <section id="view-transaksi" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                    <div class="px-4 sm:px-6 py-3 border-b border-slate-100 bg-slate-50/50">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <h3 class="text-xs sm:text-sm font-bold text-slate-800">Riwayat Perubahan</h3>
+                                <p id="change-history-latest" class="text-[11px] sm:text-xs text-slate-500 truncate" role="status">Belum ada perubahan</p>
+                            </div>
+                            <button type="button" id="btn-undo-last" class="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-brand-200/80 bg-brand-50 px-3 text-xs font-semibold text-brand-700 hover:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-50" aria-label="Urungkan perubahan terakhir" title="Urungkan perubahan terakhir" disabled>
+                                <span data-icon="rotate-ccw" data-icon-class="w-4 h-4"></span>
+                                <span>Urungkan</span>
+                            </button>
+                        </div>
+                        <details class="mt-2">
+                            <summary class="w-fit cursor-pointer text-[11px] font-semibold text-slate-500 hover:text-brand-600">
+                                Lihat riwayat (<span id="change-history-count">0</span>)
+                            </summary>
+                            <ol id="change-history-list" class="mt-2 max-h-44 space-y-1.5 overflow-y-auto rounded-xl border border-slate-200/70 bg-white/70 p-2.5"></ol>
+                        </details>
+                    </div>
                     <div class="p-4 sm:p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3.5">
                         <div>
                             <h2 class="text-sm sm:text-lg font-bold text-slate-900">Riwayat Mutasi Kas TEAM ONLINE</h2>
@@ -571,30 +628,6 @@
                 <button type="button" id="btn-confirm-ok" class="w-full px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition-colors">Ya, Lanjutkan</button>
             </div>
         </div>
-    </div>
-
-    <!-- MODAL LOGIN ADMIN -->
-    <div id="admin-login-modal" class="fixed inset-0 z-[60] hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/70 backdrop-blur-sm">
-        <form id="admin-login-form" class="modal-sheet w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl bg-white p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl space-y-4">
-            <div class="w-10 h-1 rounded-full bg-slate-200 mx-auto sm:hidden"></div>
-            <div class="flex items-start justify-between gap-3">
-                <div>
-                    <h2 class="text-lg font-bold text-slate-900">Masuk Admin</h2>
-                    <p class="mt-1 text-xs text-slate-500">Masukkan username atau email admin kas.</p>
-                </div>
-                <button type="button" id="btn-close-admin-login" class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Tutup">×</button>
-            </div>
-            <label class="block text-xs font-semibold text-slate-700">
-                Username / Email Admin
-                <input type="text" id="admin-email" autocomplete="username" placeholder="admin" required class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm">
-            </label>
-            <label class="block text-xs font-semibold text-slate-700">
-                Password
-                <input type="password" id="admin-password" autocomplete="current-password" placeholder="••••••••" required class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm">
-            </label>
-            <p id="admin-login-error" class="hidden rounded-lg bg-rose-50 p-2.5 text-xs text-rose-700"></p>
-            <button type="submit" class="w-full rounded-xl bg-brand-600 px-4 py-3 sm:py-2.5 text-sm font-semibold text-white hover:bg-brand-700">Masuk</button>
-        </form>
     </div>
 
     <!-- MODAL CATAT / EDIT TRANSAKSI -->
